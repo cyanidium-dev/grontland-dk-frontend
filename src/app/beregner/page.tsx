@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { QuoteModalProvider } from "@/components/quote";
 import { Calculator } from "@/components/calculator/Calculator";
+import { VariantToggle } from "@/components/calculator/VariantToggle";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Footer } from "@/layouts/Footer";
 import { Header } from "@/layouts/Header";
@@ -49,6 +50,9 @@ export default async function BeregnerPage() {
         />
         <section className="bg-mist py-14 xl:py-20">
           <Container>
+            <div className="mb-8 flex justify-center">
+              <VariantToggle current="classic" />
+            </div>
             <Calculator catalog={catalog} />
           </Container>
         </section>
