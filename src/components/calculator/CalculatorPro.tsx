@@ -466,10 +466,10 @@ export function CalculatorPro({ catalog }: { catalog: PriceCatalog }) {
         {/* summary + form — right sticky panel on desktop, stacked below on mobile */}
         <div
           ref={summaryRef}
-          className="mt-10 scroll-mt-28 lg:mt-0 lg:sticky lg:top-[88px] lg:max-h-[calc(100vh-108px)] lg:overflow-y-auto no-scrollbar"
+          className="mt-10 scroll-mt-28 lg:mt-0 lg:sticky lg:top-[88px]"
         >
-          <div className="rounded-[26px] border border-line bg-white p-5 shadow-[0_24px_70px_-40px_rgba(31,61,46,0.5)] sm:p-7">
-          <div className="rounded-3xl bg-gradient-to-br from-pine to-moss px-6 py-6 text-white">
+          <div className="rounded-[26px] border border-line bg-white p-5 shadow-[0_24px_70px_-40px_rgba(31,61,46,0.5)] sm:p-7 lg:flex lg:max-h-[calc(100vh-108px)] lg:flex-col">
+          <div className="rounded-3xl bg-gradient-to-br from-pine to-moss px-6 py-6 text-white lg:flex-none">
             <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-leaf">{COPY.totalLabel}</p>
             <div className="mt-1 font-mono text-[40px] font-extrabold leading-none tabular-nums">
               {formatDkk(Math.round(animated))}
@@ -479,6 +479,7 @@ export function CalculatorPro({ catalog }: { catalog: PriceCatalog }) {
             </p>
           </div>
 
+          <div className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
           {count > 0 && (
             <>
               <h3 className="mb-3 mt-6 text-sm font-bold uppercase tracking-wide text-pine/50">
@@ -493,7 +494,17 @@ export function CalculatorPro({ catalog }: { catalog: PriceCatalog }) {
                         {fmtQty(l.qty)} {UNIT_PER_LABEL[l.unit]} × {formatDkk(l.priceDkk)}
                       </p>
                     </div>
-                    <span className="font-mono font-bold text-pine">{formatDkk(l.lineTotal)}</span>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <span className="font-mono font-bold text-pine">{formatDkk(l.lineTotal)}</span>
+                      <button
+                        type="button"
+                        onClick={() => setQuantity(l.slug, 0)}
+                        aria-label={`${COPY.remove}: ${l.titleDa}`}
+                        className="flex size-6 items-center justify-center rounded-full text-lg leading-none text-pine/35 transition-colors xl:hover:bg-mist xl:hover:text-red-600"
+                      >
+                        ×
+                      </button>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -515,6 +526,7 @@ export function CalculatorPro({ catalog }: { catalog: PriceCatalog }) {
           <p className="mt-4 text-[12px] leading-snug text-pine/50">{COPY.disclaimer}</p>
           <div className="mt-6 border-t border-line pt-6">
             <LeadForm lines={lines} total={total} ekskl={ekskl} />
+          </div>
           </div>
           </div>
         </div>
