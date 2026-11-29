@@ -402,8 +402,8 @@ export function CalculatorPro({ catalog }: { catalog: PriceCatalog }) {
 
   return (
     <div className="pb-24 lg:pb-0">
-      {/* sticky live total — always visible while scrolling services */}
-      <div className="sticky top-[72px] z-30 -mx-6 mb-6 border-b border-line/70 bg-white/80 px-6 py-3 backdrop-blur-md xl:px-8">
+      {/* sticky live total — mobile/tablet only; desktop uses the right sidebar */}
+      <div className="sticky top-[72px] z-30 -mx-6 mb-6 border-b border-line/70 bg-white/80 px-6 py-3 backdrop-blur-md lg:hidden xl:px-8">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-4">
           <div className="leading-tight">
             <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-moss">
@@ -428,7 +428,8 @@ export function CalculatorPro({ catalog }: { catalog: PriceCatalog }) {
         </div>
       </div>
 
-      <div className="mx-auto max-w-3xl space-y-10">
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(340px,380px)] lg:items-start lg:gap-8">
+        <div className="space-y-10">
         {categories.map((cat) => {
           const groups = groupPrices(byCategory.get(cat.slug) ?? []);
           const catCount = (byCategory.get(cat.slug) ?? []).filter((p) => (qty[p.slug] ?? 0) > 0).length;
@@ -460,9 +461,14 @@ export function CalculatorPro({ catalog }: { catalog: PriceCatalog }) {
             </section>
           );
         })}
+        </div>
 
-        {/* summary + form */}
-        <div ref={summaryRef} className="scroll-mt-28 rounded-[26px] border border-line bg-white p-5 shadow-[0_24px_70px_-40px_rgba(31,61,46,0.5)] sm:p-7">
+        {/* summary + form — right sticky panel on desktop, stacked below on mobile */}
+        <div
+          ref={summaryRef}
+          className="mt-10 scroll-mt-28 lg:mt-0 lg:sticky lg:top-[88px] lg:max-h-[calc(100vh-108px)] lg:overflow-y-auto no-scrollbar"
+        >
+          <div className="rounded-[26px] border border-line bg-white p-5 shadow-[0_24px_70px_-40px_rgba(31,61,46,0.5)] sm:p-7">
           <div className="rounded-3xl bg-gradient-to-br from-pine to-moss px-6 py-6 text-white">
             <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-leaf">{COPY.totalLabel}</p>
             <div className="mt-1 font-mono text-[40px] font-extrabold leading-none tabular-nums">
@@ -509,6 +515,7 @@ export function CalculatorPro({ catalog }: { catalog: PriceCatalog }) {
           <p className="mt-4 text-[12px] leading-snug text-pine/50">{COPY.disclaimer}</p>
           <div className="mt-6 border-t border-line pt-6">
             <LeadForm lines={lines} total={total} ekskl={ekskl} />
+          </div>
           </div>
         </div>
       </div>
