@@ -42,6 +42,7 @@ const COPY = {
   errGeneric: "Noget gik galt. Prøv igen, eller ring 91 70 01 03.",
   errUnavailable: "Kan ikke sendes lige nu. Ring 91 70 01 03, eller skriv til grontlanddk@gmail.com.",
   summaryHeading: "Oversigt",
+  categoryHint: "Vælg et fagområde",
 };
 
 /* Sensible defaults + quick presets per unit, so most users never touch a stepper. */
@@ -360,6 +361,7 @@ export function CalculatorPro({ catalog }: { catalog: PriceCatalog }) {
     [catalog.categories],
   );
   const [qty, setQty] = useState<Record<string, number>>({});
+  const [activeCat, setActiveCat] = useState(categories[0]?.slug ?? "");
   const summaryRef = useRef<HTMLDivElement>(null);
 
   const byCategory = useMemo(() => {
@@ -397,6 +399,9 @@ export function CalculatorPro({ catalog }: { catalog: PriceCatalog }) {
   const animated = useCountUp(total);
   const count = lines.length;
 
+  const activeCategory = categories.find((c) => c.slug === activeCat);
+  const activeGroups = groupPrices(byCategory.get(activeCat) ?? []);
+
   const scrollToSummary = () =>
     summaryRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 
@@ -428,39 +433,59 @@ export function CalculatorPro({ catalog }: { catalog: PriceCatalog }) {
         </div>
       </div>
 
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(340px,380px)] lg:items-start lg:gap-8">
-        <div className="space-y-10">
-        {categories.map((cat) => {
-          const groups = groupPrices(byCategory.get(cat.slug) ?? []);
-          const catCount = (byCategory.get(cat.slug) ?? []).filter((p) => (qty[p.slug] ?? 0) > 0).length;
+      {/* category tabs — pick one fagområde at a time (parity with classic) */}
+      <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-moss">
+        {COPY.categoryHint}
+      </p>
+      <div className="no-scrollbar -mx-6 mb-8 flex gap-2 overflow-x-auto px-6 pb-1 xl:px-8 lg:mx-0 lg:flex-wrap lg:px-0">
+        {categories.map((c) => {
+          const catCount = (byCategory.get(c.slug) ?? []).filter((p) => (qty[p.slug] ?? 0) > 0).length;
+          const isActive = c.slug === activeCat;
           return (
-            <section key={cat.slug} aria-labelledby={`cat-${cat.slug}`}>
-              <div className="mb-4 flex items-center gap-3">
-                <h2 id={`cat-${cat.slug}`} className="text-xl font-extrabold text-pine xl:text-2xl">
-                  {cat.titleDa}
-                </h2>
-                {catCount > 0 && (
-                  <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-leaf/15 px-2 text-[12px] font-bold text-moss">
-                    {catCount}
-                  </span>
-                )}
-              </div>
-              {cat.blurbDa && <p className="mb-4 -mt-2 text-sm text-pine/55">{cat.blurbDa}</p>}
-              <div className="space-y-3">
-                {groups.map((g, gi) => (
-                  <div key={g.group ?? `g-${gi}`} className="space-y-3">
-                    {g.group && (
-                      <p className="pt-2 text-[12px] font-bold uppercase tracking-wide text-moss">{g.group}</p>
-                    )}
-                    {g.items.map((p) => (
-                      <ServiceCard key={p.slug} p={p} qty={qty[p.slug] ?? 0} onChange={setQuantity} />
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </section>
+            <button
+              key={c.slug}
+              type="button"
+              onClick={() => setActiveCat(c.slug)}
+              className={cn(
+                "inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-semibold transition-all duration-200 active:scale-[0.97]",
+                isActive
+                  ? "border-pine bg-pine text-white"
+                  : "border-line bg-white text-pine/70 xl:hover:border-moss/50 xl:hover:text-pine",
+              )}
+            >
+              {c.titleDa}
+              {catCount > 0 && (
+                <span
+                  className={cn(
+                    "flex size-5 items-center justify-center rounded-full text-[11px] font-bold",
+                    isActive ? "bg-leaf text-pine" : "bg-leaf/20 text-moss",
+                  )}
+                >
+                  {catCount}
+                </span>
+              )}
+            </button>
           );
         })}
+      </div>
+
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(340px,380px)] lg:items-start lg:gap-8">
+        <div key={activeCat} className="rise">
+          {activeCategory?.blurbDa && (
+            <p className="mb-5 text-sm text-pine/55">{activeCategory.blurbDa}</p>
+          )}
+          <section aria-label={activeCategory?.titleDa} className="space-y-3">
+            {activeGroups.map((g, gi) => (
+              <div key={g.group ?? `g-${gi}`} className="space-y-3">
+                {g.group && (
+                  <p className="pt-2 text-[12px] font-bold uppercase tracking-wide text-moss">{g.group}</p>
+                )}
+                {g.items.map((p) => (
+                  <ServiceCard key={p.slug} p={p} qty={qty[p.slug] ?? 0} onChange={setQuantity} />
+                ))}
+              </div>
+            ))}
+          </section>
         </div>
 
         {/* summary + form — right sticky panel on desktop, stacked below on mobile */}
