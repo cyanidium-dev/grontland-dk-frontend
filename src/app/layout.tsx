@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Manrope, Montserrat } from "next/font/google";
 import "./globals.css";
 
+import { Clarity } from "@/components/analytics/Clarity";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getSiteSettings } from "@/lib/sanity/queries";
 import { localBusiness } from "@/lib/seo/jsonld";
@@ -59,6 +60,7 @@ export default async function RootLayout({
       <body className="flex min-h-full flex-col bg-white font-sans text-pine">
         <JsonLd data={localBusiness(settings)} />
         {children}
+        <Clarity />
       </body>
     </html>
   );
